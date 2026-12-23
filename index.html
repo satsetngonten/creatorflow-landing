@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreatorFlow AI Co-Pilot — Dari Ide Produk ke Video MP4 dalam 1 Panel Chrome</title>
+  <meta name="description" content="Ekstensi Chrome Side Panel untuk UMKM, affiliator, bisnis online, dan konten kreator. Workflow 4-Step Google Flow, Mode Unlimited Gambar ke Video, 10 Preset MP4 Lokal, tanpa langganan bulanan." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #FAF8F4;
+      --paper-warm: #F3EFE7;
+      --surface: #FFFFFF;
+      --ink: #09142B;
+      --ink-mid: #122347;
+      --ink-muted: #3A4861;
+      --ink-light: #F8FAFC;
+      --ink-light-muted: #C7D4EA;
+      --yellow: #FFD43B;
+      --yellow-hover: #F5C315;
+      --yellow-soft: #FEF3C7;
+      --cobalt: #2563EB;
+      --cobalt-hover: #1D4ED8;
+      --sky: #38BDF8;
+      --crimson: #DC2626;
+      --crimson-soft: #FEE2E2;
+      --mint-soft: #DCFCE7;
+      --border-w: 2.5px;
+      --shadow-sm: 4px 4px 0 #09142B;
+      --shadow-md: 6px 6px 0 #09142B;
+      --shadow-lg: 8px 8px 0 #09142B;
+      --radius: 12px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      scroll-behavior: smooth;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      background-color: var(--paper);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      margin: 0;
+      letter-spacing: -0.025em;
+      line-height: 1.14;
+      color: var(--ink);
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* HALFTONE COMIC ACCENT SURFACE (SUBTLE, PRINT-INSPIRED) */
+    .halftone-paper {
+      background-color: var(--paper-warm);
+      background-image: radial-gradient(rgba(13, 21, 38, 0.085) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+
+    .halftone-ink {
+      background-color: var(--ink);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* COMIC PANEL BASE */
+    .comic-panel {
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+    }
+
+    .comic-panel-dark {
+      background: var(--ink-mid);
+      color: var(--ink-light);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: 6px 6px 0 #050912;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: var(--border-w) solid var(--ink);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .btn-yellow {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .btn-yellow:hover:not(:disabled) {
+      background: var(--yellow-hover);
+    }
+
+    .btn-cobalt {
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .btn-cobalt:hover:not(:disabled) {
+      background: var(--cobalt-hover);
+    }
+
+    .btn-paper {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-paper:hover:not(:disabled) {
+      background: var(--paper-warm);
+    }
+
+    .btn-lg {
+      min-height: 54px;
+      padding: 14px 26px;
+      font-size: 1rem;
+    }
+
+    /* HEADER (NAVY BLUE DONGKER) */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--ink);
+      border-bottom: 3px solid #040914;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 74px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #FFFFFF;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 2px solid #FFFFFF;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: var(--ink-light-muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 6px 2px;
+      border-bottom: 2px solid transparent;
+      transition: border-color 140ms ease, color 140ms ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--yellow);
+      border-bottom-color: var(--yellow);
+    }
+
+    /* SECTION SPACING */
+    .band {
+      padding: 76px 0;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .band-dark {
+      background-color: var(--ink);
+      color: var(--ink-light);
+    }
+
+    .band-dark h2,
+    .band-dark h3 {
+      color: #FFFFFF;
+    }
+
+    .section-head {
+      max-width: 720px;
+      margin-bottom: 36px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      margin-bottom: 12px;
+    }
+
+    .section-head p {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--ink-muted);
+    }
+
+    .band-dark .section-head p {
+      color: var(--ink-light-muted);
+    }
+
+    /* STAMP / TAG (INTEGRATED IN COMIC PANELS) */
+    .comic-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--yellow);
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .comic-stamp.cobalt {
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .comic-stamp.paper {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .comic-stamp.crimson {
+      background: var(--crimson);
+      color: #FFFFFF;
+    }
+
+    /* HERO COMIC SPREAD (NAVY BLUE DONGKER + WARM WHITE PANEL) */
+    .hero-band {
+      padding: 56px 0 72px;
+      border-bottom: 3px solid #040914;
+    }
+
+    .hero-band .comic-panel {
+      background: var(--paper);
+      border-color: #040914;
+      box-shadow: 7px 7px 0 var(--yellow);
+    }
+
+    .hero-band .hero-visual-panel {
+      background: var(--ink-mid);
+      border: 2.5px solid #38BDF8;
+      box-shadow: 7px 7px 0 #040914;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hero-copy-panel {
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .hero-copy-panel h1 {
+      font-size: clamp(2.15rem, 3.8vw, 3.15rem);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .hero-highlight {
+      display: inline;
+      background: linear-gradient(180deg, transparent 58%, var(--yellow) 58%);
+      padding: 0 4px;
+    }
+
+    .hero-lead {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      max-width: 56ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-checks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 18px;
+      border-top: 2px dashed rgba(13, 21, 38, 0.22);
+    }
+
+    .hero-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .hero-check-item svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .hero-visual-panel {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--ink);
+    }
+
+    .panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--yellow);
+      color: var(--ink);
+      border-bottom: var(--border-w) solid var(--ink);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .hero-visual-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+
+    .hero-visual-body img {
+      width: 100%;
+      height: auto;
+      max-height: 560px;
+      object-fit: contain;
+      object-position: top center;
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .hero-caption-strip {
+      padding: 12px 16px;
+      background: var(--ink-mid);
+      color: var(--ink-light);
+      border-top: var(--border-w) solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* COMPARE 2-PANEL COMIC STRIP */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .compare-card {
+      padding: 28px;
+    }
+
+    .compare-card.old {
+      background: #FFF9F5;
+    }
+
+    .compare-card.new {
+      background: var(--ink);
+      color: var(--ink-light);
+    }
+
+    .compare-card.new h3 {
+      color: #FFFFFF;
+    }
+
+    .compare-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.3rem;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed rgba(13, 21, 38, 0.2);
+    }
+
+    .compare-card.new h3 {
+      border-bottom-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .compare-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .compare-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.95rem;
+    }
+
+    /* VIDEO SHOWCASE (6 YOUTUBE SHORTS IN CLEAN 3-COL COMIC GRID) */
+    .video-group {
+      margin-bottom: 44px;
+    }
+
+    .video-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .video-group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .video-group-head h3 {
+      font-size: 1.2rem;
+    }
+
+    .video-group-head p {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .shorts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .short-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+    }
+
+    .short-panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--paper-warm);
+      border-bottom: var(--border-w) solid var(--ink);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .short-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: var(--ink);
+      overflow: hidden;
+    }
+
+    .short-stage iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .short-poster-btn {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: var(--ink);
+      cursor: pointer;
+      display: block;
+    }
+
+    .short-poster-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 220ms ease;
+    }
+
+    .short-poster-btn:hover img {
+      transform: scale(1.03);
+    }
+
+    .short-poster-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(13, 21, 38, 0.14) 0%, rgba(13, 21, 38, 0.45) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .short-play-badge {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      transition: transform 150ms ease;
+    }
+
+    .short-poster-btn:hover .short-play-badge {
+      transform: scale(1.08);
+    }
+
+    .short-play-label {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(13, 21, 38, 0.88);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .short-panel-foot {
+      padding: 12px 14px;
+      border-top: var(--border-w) solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      font-size: 0.82rem;
+    }
+
+    .short-panel-foot a {
+      color: var(--cobalt);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .short-panel-foot a:hover {
+      text-decoration: underline;
+    }
+
+    /* 4-STEP INTERACTIVE STORYBOARD */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .step-tabs {
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-tab {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      align-items: start;
+      transition: transform 140ms ease, background-color 140ms ease;
+    }
+
+    .step-tab:hover {
+      transform: translate(-2px, -2px);
+    }
+
+    .step-tab[aria-selected="true"] {
+      background: var(--yellow);
+      box-shadow: var(--shadow-md);
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .step-tab[aria-selected="true"] .step-num {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .step-tab-title {
+      display: block;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .step-tab-desc {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .step-tab[aria-selected="true"] .step-tab-desc {
+      color: var(--ink);
+    }
+
+    .stage-panel {
+      overflow: hidden;
+    }
+
+    .stage-img-wrap {
+      background: #FFFFFF;
+      border-bottom: var(--border-w) solid var(--ink);
+    }
+
+    .stage-img-wrap img {
+      width: 100%;
+      height: auto;
+      max-height: 520px;
+      object-fit: contain;
+      object-position: top center;
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .stage-body {
+      padding: 24px;
+    }
+
+    .stage-body h3 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+    }
+
+    .stage-body p {
+      margin: 0 0 14px;
+      color: var(--ink-muted);
+    }
+
+    .stage-points {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .stage-points li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 10 PRESET SHOWCASE ON DEEP INK */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 2px solid #FFFFFF;
+      background: var(--ink-mid);
+      color: #FFFFFF;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #050912;
+      transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
+    }
+
+    .preset-btn:hover {
+      transform: translate(-1px, -1px);
+      border-color: var(--yellow);
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      background: var(--yellow);
+      color: var(--ink);
+      border-color: var(--ink);
+      box-shadow: 4px 4px 0 #050912;
+    }
+
+    .preset-detail {
+      padding: 28px;
+      background: var(--surface);
+      color: var(--ink);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: 6px 6px 0 var(--yellow);
+    }
+
+    .preset-detail h3 {
+      color: var(--ink);
+      font-size: 1.4rem;
+      margin: 12px 0 10px;
+    }
+
+    .preset-detail p {
+      margin: 0 0 18px;
+      color: var(--ink-muted);
+    }
+
+    .preset-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-tag {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: var(--paper-warm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* BONUS + COMMUNITY BANNER */
+    .bonus-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 22px;
+    }
+
+    .bonus-card {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .bonus-card.sand {
+      background: var(--yellow-soft);
+    }
+
+    .bonus-card h3 {
+      font-size: 1.32rem;
+      margin: 12px 0 8px;
+    }
+
+    .bonus-card p {
+      margin: 0;
+      color: var(--ink-muted);
+    }
+
+    .community-panel {
+      margin-top: 22px;
+      padding: 28px;
+      background: var(--ink);
+      color: var(--ink-light);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: 6px 6px 0 var(--yellow);
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .community-panel h3 {
+      color: #FFFFFF;
+      font-size: 1.38rem;
+      margin: 12px 0 8px;
+    }
+
+    .community-panel p {
+      margin: 0;
+      color: var(--ink-light-muted);
+    }
+
+    .community-box {
+      padding: 18px;
+      background: var(--ink-mid);
+      border: 2px solid var(--yellow);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: grid;
+      gap: 6px;
+    }
+
+    /* PRICING 3 BATCHES */
+    .lifetime-banner {
+      margin-bottom: 24px;
+      padding: 16px 20px;
+      background: var(--yellow);
+      color: var(--ink);
+      border: var(--border-w) solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 4px 4px 0 #050912;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1.16fr 0.92fr 0.92fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .price-card.featured {
+      background: var(--surface);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: 8px 8px 0 var(--yellow);
+    }
+
+    .price-card.featured h3 {
+      color: var(--ink);
+    }
+
+    .price-card.locked {
+      background: var(--ink-mid);
+      color: var(--ink-light);
+      border: 2.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius);
+      box-shadow: 5px 5px 0 #050912;
+    }
+
+    .price-amount {
+      font-size: 2.25rem;
+      font-weight: 800;
+      margin: 12px 0 6px;
+      line-height: 1.1;
+    }
+
+    .price-strike {
+      display: inline-block;
+      margin-right: 10px;
+      font-size: 1.1rem;
+      color: var(--crimson);
+      text-decoration: line-through;
+      font-weight: 700;
+    }
+
+    .price-desc {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .price-card.locked .price-desc {
+      color: var(--ink-light-muted);
+    }
+
+    .price-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .price-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .price-list svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .price-sub-link {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 0.84rem;
+    }
+
+    .price-sub-link a {
+      color: var(--ink-muted);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      padding: 18px 20px;
+    }
+
+    .faq-item summary {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 800;
+      font-size: 1.02rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 2px solid var(--ink);
+      background: var(--yellow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "−";
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .faq-item p {
+      margin: 12px 0 0;
+      font-size: 0.93rem;
+      color: var(--ink-muted);
+      padding-top: 12px;
+      border-top: 2px dashed rgba(13, 21, 38, 0.16);
+    }
+
+    /* FOOTER */
+    .site-footer {
+      background: var(--ink);
+      color: var(--ink-light);
+      padding: 32px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.9rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: var(--ink-light-muted);
+      text-decoration: underline;
+    }
+
+    .footer-links a:hover {
+      color: var(--yellow);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 980px) {
+      .hero-grid,
+      .compare-grid,
+      .workflow-grid,
+      .preset-grid,
+      .bonus-grid,
+      .community-panel,
+      .pricing-grid,
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .shorts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .band {
+        padding: 52px 0;
+      }
+
+      .hero-band {
+        padding: 36px 0 52px;
+      }
+
+      .hero-copy-panel {
+        padding: 24px 20px;
+      }
+
+      .hero-checks {
+        grid-template-columns: 1fr;
+      }
+
+      .shorts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-lg {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .step-tab, .preset-btn, .short-poster-btn img, .short-play-badge { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <img src="assets/logo.png" alt="Logo CreatorFlow AI Co-Pilot" width="36" height="36" />
+        <span>CreatorFlow</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#contoh-video">Contoh Video</a>
+        <a href="#alur-kerja">Alur 4 Step</a>
+        <a href="#preset">10 Preset</a>
+        <a href="#bonus">Bonus &amp; Grup WA</a>
+        <a href="#harga">Harga Batch</a>
+      </nav>
+      <a href="https://lynk.id/satset-ngonten/qdxjml2nk49w/checkout" target="_blank" rel="noopener" class="btn btn-yellow">
+        Beli Batch 1 &mdash; 99K
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO COMIC SPREAD -->
+    <section class="hero-band halftone-ink">
+      <div class="container hero-grid">
+        <div class="comic-panel hero-copy-panel">
+          <div>
+            <h1>Dari ide produk ke <span class="hero-highlight">video MP4 siap upload</span>, cukup dari 1 panel Chrome.</h1>
+            <p class="hero-lead">
+              CreatorFlow AI Co-Pilot membantu UMKM, affiliator, bisnis online, dan konten kreator menyusun skrip adegan, auto-queue prompt ke Google Flow, membuat video mode Unlimited Gambar ke Video (Hemat Token), dan merender MP4 10 preset secara lokal.
+            </p>
+          </div>
+
+          <div class="hero-actions">
+            <a href="https://lynk.id/satset-ngonten/qdxjml2nk49w/checkout" target="_blank" rel="noopener" class="btn btn-yellow btn-lg">
+              Ambil Batch 1 &mdash; Rp 99.000
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="#contoh-video" class="btn btn-paper btn-lg">
+              Tonton 6 Hasil Render
+            </a>
+          </div>
+
+          <div class="hero-checks">
+            <div class="hero-check-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Tanpa Langganan &bull; Update Selamanya</span>
+            </div>
+            <div class="hero-check-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Render MP4 100% Lokal di Browser</span>
+            </div>
+            <div class="hero-check-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>1 Lisensi (2 PC) + Grup Support WA</span>
+            </div>
+          </div>
+        </div>
+
+        <figure class="comic-panel hero-visual-panel" style="margin:0;">
+          <div class="panel-bar">
+            <span>CHROME SIDE PANEL + GOOGLE FLOW</span>
+            <span class="mono">V1.0.1</span>
+          </div>
+          <div class="hero-visual-body">
+            <img src="assets/sidepanel-hero.png" alt="Tampilan Side Panel CreatorFlow AI Co-Pilot" width="797" height="1120" />
+            <div class="hero-caption-strip">
+              <span>Rilis Resmi Chrome Web Store</span>
+              <span class="mono" style="color:var(--yellow);">4-STEP + HEMAT TOKEN</span>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PERBANDINGAN ALUR (2-PANEL COMIC STRIP) -->
+    <section class="band">
+      <div class="container">
+        <div class="section-head">
+          <h2>Kenapa produksi konten sering macet di teknis?</h2>
+          <p>Masalahnya jarang di ide produk, melainkan waktu habis saat memindahkan bahan dari satu aplikasi ke aplikasi lain.</p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="comic-panel compare-card old">
+            <h3>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.6" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              Alur Manual Sebelumnya
+            </h3>
+            <ul class="compare-list">
+              <li><strong>01.</strong><span>Copy-paste prompt satu per satu dan upload ulang foto produk berulang kali.</span></li>
+              <li><strong>02.</strong><span>Wajah karakter atau bentuk produk sering berubah antar-adegan.</span></li>
+              <li><strong>03.</strong><span>Pindah tab ke generator voice over, lalu ekspor lagi ke editor video terpisah.</span></li>
+              <li><strong>04.</strong><span>Boros kuota generate video padahal butuh konten produk rutin setiap hari.</span></li>
+            </ul>
+          </div>
+
+          <div class="comic-panel compare-card new">
+            <h3>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFD43B" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              Alur 1 Panel CreatorFlow
+            </h3>
+            <ul class="compare-list">
+              <li><strong style="color:var(--yellow);">01.</strong><span>Kunci Master Visual, karakter, produk, dan background sekali di Step 1 untuk semua adegan.</span></li>
+              <li><strong style="color:var(--yellow);">02.</strong><span>Susun skrip instan (&lt;1 detik) atau via Gemini AI dengan safe-zone tipografi otomatis.</span></li>
+              <li><strong style="color:var(--yellow);">03.</strong><span>Tersedia 2 mode: <strong>4-Step Video Flow</strong> &amp; <strong>Unlimited Gambar &rarr; Video (Hemat Token)</strong>.</span></li>
+              <li><strong style="color:var(--yellow);">04.</strong><span>Render MP4 H.264/AAC lokal dengan 10 preset animasi, cover 3:4, dan 3 hook siap pakai.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALERI 6 CONTOH HASIL RENDER VIDEO (COMIC 3-COL GRID) -->
+    <section id="contoh-video" class="band halftone-paper">
+      <div class="container">
+        <div class="section-head">
+          <h2>Bukti hasil render nyata langsung dari CreatorFlow</h2>
+          <p>Klik video mana saja di bawah ini untuk memutar langsung hasil render Preset Workflow 4-Step dan Mode Unlimited Gambar ke Video (Hemat Token).</p>
+        </div>
+
+        <!-- GROUP 1: HASIL RENDER PRESET (WORKFLOW 4-STEP) -->
+        <div class="video-group">
+          <div class="video-group-head">
+            <div>
+              <h3>Hasil Render Preset (Workflow 4-Step)</h3>
+              <p>Gabungan klip Google Flow dengan tipografi raksasa, subtitle karaoke, dan transisi preset otomatis.</p>
+            </div>
+            <span class="comic-stamp">3 Video Preset</span>
+          </div>
+
+          <div class="shorts-grid">
+            <!-- Video Preset 1 -->
+            <article class="short-panel">
+              <div class="short-panel-top">
+                <span>PRESET DEMO #01</span>
+                <span class="mono">9:16 MP4</span>
+              </div>
+              <div class="short-stage" data-yt-id="fvWR4ITs-Mo" data-yt-title="Hasil Render Preset CreatorFlow #1">
+                <button type="button" class="short-poster-btn" aria-label="Putar video Hasil Render Preset #1">
+                  <img src="https://i.ytimg.com/vi/fvWR4ITs-Mo/hqdefault.jpg" alt="Thumbnail Hasil Render Preset CreatorFlow #1" loading="lazy" />
+                  <span class="short-poster-overlay">
+                    <span class="short-play-badge">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                    <span class="short-play-label">Putar Video</span>
+                  </span>
+                </button>
+              </div>
+              <div class="short-panel-foot">
+                <span>4-Step Preset Render</span>
+                <a href="https://youtube.com/shorts/fvWR4ITs-Mo?feature=share" target="_blank" rel="noopener">YouTube Shorts &#8599;</a>
+              </div>
+            </article>
+
+            <!-- Video Preset 2 -->
+            <article class="short-panel">
+              <div class="short-panel-top">
+                <span>PRESET DEMO #02</span>
+                <span class="mono">9:16 MP4</span>
+              </div>
+              <div class="short-stage" data-yt-id="vEyNTIEcBrQ" data-yt-title="Hasil Render Preset CreatorFlow #2">
+                <button type="button" class="short-poster-btn" aria-label="Putar video Hasil Render Preset #2">
+                  <img src="https://i.ytimg.com/vi/vEyNTIEcBrQ/hqdefault.jpg" alt="Thumbnail Hasil Render Preset CreatorFlow #2" loading="lazy" />
+                  <span class="short-poster-overlay">
+                    <span class="short-play-badge">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                    <span class="short-play-label">Putar Video</span>
+                  </span>
+                </button>
+              </div>
+              <div class="short-panel-foot">
+                <span>4-Step Preset Render</span>
+                <a href="https://youtube.com/shorts/vEyNTIEcBrQ?feature=share" target="_blank" rel="noopener">YouTube Shorts &#8599;</a>
+              </div>
+            </article>
+
+            <!-- Video Preset 3 -->
+            <article class="short-panel">
+              <div class="short-panel-top">
+                <span>PRESET DEMO #03</span>
+                <span class="mono">9:16 MP4</span>
+              </div>
+              <div class="short-stage" data-yt-id="tRr0_ToVor0" data-yt-title="Hasil Render Preset CreatorFlow #3">
+                <button type="button" class="short-poster-btn" aria-label="Putar video Hasil Render Preset #3">
+                  <img src="https://i.ytimg.com/vi/tRr0_ToVor0/hqdefault.jpg" alt="Thumbnail Hasil Render Preset CreatorFlow #3" loading="lazy" />
+                  <span class="short-poster-overlay">
+                    <span class="short-play-badge">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                    <span class="short-play-label">Putar Video</span>
+                  </span>
+                </button>
+              </div>
+              <div class="short-panel-foot">
+                <span>4-Step Preset Render</span>
+                <a href="https://youtube.com/shorts/tRr0_ToVor0?feature=share" target="_blank" rel="noopener">YouTube Shorts &#8599;</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- GROUP 2: HASIL RENDER MODE UNLIMITED GAMBAR -> VIDEO -->
+        <div class="video-group">
+          <div class="video-group-head">
+            <div>
+              <h3>Hasil Render Mode Unlimited Gambar &rarr; Video (Hemat Token)</h3>
+              <p>Cukup 1 foto produk &rarr; 4&ndash;6 angle gambar di Flow &rarr; dirender menjadi video MP4 dinamis + VO lokal.</p>
+            </div>
+            <span class="comic-stamp cobalt">Unlimited Mode</span>
+          </div>
+
+          <div class="shorts-grid">
+            <!-- Video Unlimited 1 -->
+            <article class="short-panel">
+              <div class="short-panel-top">
+                <span>UNLIMITED MODE #01</span>
+                <span class="mono">HEMAT TOKEN</span>
+              </div>
+              <div class="short-stage" data-yt-id="Ukm8W1DYLKY" data-yt-title="Hasil Mode Unlimited Gambar ke Video #1">
+                <button type="button" class="short-poster-btn" aria-label="Putar video Mode Unlimited #1">
+                  <img src="https://i.ytimg.com/vi/Ukm8W1DYLKY/hqdefault.jpg" alt="Thumbnail Mode Unlimited Gambar ke Video #1" loading="lazy" />
+                  <span class="short-poster-overlay">
+                    <span class="short-play-badge">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                    <span class="short-play-label">Putar Video</span>
+                  </span>
+                </button>
+              </div>
+              <div class="short-panel-foot">
+                <span>Multi-Angle Img &rarr; Video</span>
+                <a href="https://youtube.com/shorts/Ukm8W1DYLKY?feature=share" target="_blank" rel="noopener">YouTube Shorts &#8599;</a>
+              </div>
+            </article>
+
+            <!-- Video Unlimited 2 -->
+            <article class="short-panel">
+              <div class="short-panel-top">
+                <span>UNLIMITED MODE #02</span>
+                <span class="mono">HEMAT TOKEN</span>
+              </div>
+              <div class="short-stage" data-yt-id="lLNy0x0bh8M" data-yt-title="Hasil Mode Unlimited Gambar ke Video #2">
+                <button type="button" class="short-poster-btn" aria-label="Putar video Mode Unlimited #2">
+                  <img src="https://i.ytimg.com/vi/lLNy0x0bh8M/hqdefault.jpg" alt="Thumbnail Mode Unlimited Gambar ke Video #2" loading="lazy" />
+                  <span class="short-poster-overlay">
+                    <span class="short-play-badge">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                    <span class="short-play-label">Putar Video</span>
+                  </span>
+                </button>
+              </div>
+              <div class="short-panel-foot">
+                <span>Multi-Angle Img &rarr; Video</span>
+                <a href="https://youtube.com/shorts/lLNy0x0bh8M?feature=share" target="_blank" rel="noopener">YouTube Shorts &#8599;</a>
+              </div>
+            </article>
+
+            <!-- Video Unlimited 3 -->
+            <article class="short-panel">
+              <div class="short-panel-top">
+                <span>UNLIMITED MODE #03</span>
+                <span class="mono">HEMAT TOKEN</span>
+              </div>
+              <div class="short-stage" data-yt-id="wdF65GK_b-E" data-yt-title="Hasil Mode Unlimited Gambar ke Video #3">
+                <button type="button" class="short-poster-btn" aria-label="Putar video Mode Unlimited #3">
+                  <img src="https://i.ytimg.com/vi/wdF65GK_b-E/hqdefault.jpg" alt="Thumbnail Mode Unlimited Gambar ke Video #3" loading="lazy" />
+                  <span class="short-poster-overlay">
+                    <span class="short-play-badge">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                    <span class="short-play-label">Putar Video</span>
+                  </span>
+                </button>
+              </div>
+              <div class="short-panel-foot">
+                <span>Multi-Angle Img &rarr; Video</span>
+                <a href="https://youtube.com/shorts/wdF65GK_b-E?feature=share" target="_blank" rel="noopener">YouTube Shorts &#8599;</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 4-STEP COMIC STORYBOARD -->
+    <section id="alur-kerja" class="band">
+      <div class="container">
+        <div class="section-head">
+          <h2>Empat langkah terstruktur untuk produksi harian</h2>
+          <p>Klik panel langkah di bawah untuk melihat bagaimana CreatorFlow bekerja berdampingan dengan Google Flow.</p>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="step-tabs" role="tablist" aria-label="Langkah kerja 4 Step CreatorFlow">
+            <button type="button" class="step-tab" role="tab" aria-selected="true" data-step="1">
+              <span class="step-num mono">01</span>
+              <span>
+                <span class="step-tab-title">Kunci Master Visual &amp; Karakter</span>
+                <span class="step-tab-desc">Mode Affiliate Fashion, AI UGC, Faceless POV, atau Cinematic B-Roll.</span>
+              </span>
+            </button>
+            <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="2">
+              <span class="step-num mono">02</span>
+              <span>
+                <span class="step-tab-title">Isi Detail &amp; Keunggulan Produk (USP)</span>
+                <span class="step-tab-desc">Kunci nama produk, kategori, dan poin jual utama untuk semua scene.</span>
+              </span>
+            </button>
+            <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="3">
+              <span class="step-num mono">03</span>
+              <span>
+                <span class="step-tab-title">Susun Skrip &amp; Auto-Queue ke Flow</span>
+                <span class="step-tab-desc">Susun skrip instan (&lt;1 detik) atau AI lalu kirim antrean otomatis.</span>
+              </span>
+            </button>
+            <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="4">
+              <span class="step-num mono">04</span>
+              <span>
+                <span class="step-tab-title">Render MP4 Lokal, Cover &amp; 3 Hook</span>
+                <span class="step-tab-desc">Export MP4 10 preset, cover thumbnail 3:4, dan caption siap upload.</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="comic-panel stage-panel" role="tabpanel">
+            <div class="stage-img-wrap">
+              <img id="stage-img" src="assets/step1-panel.png" alt="Preview Step 1 CreatorFlow di Google Flow" width="722" height="1120" loading="lazy" />
+            </div>
+            <div class="stage-body">
+              <h3 id="stage-title">Step 1: Kunci Master Visual &amp; Safe-Zone</h3>
+              <p id="stage-desc">Upload foto karakter dan produk sekali saja. CreatorFlow mengirim prompt beserta referensi langsung ke tab Google Flow dan mengunci Master Visual untuk adegan berikutnya.</p>
+              <ul class="stage-points" id="stage-points">
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Mendukung mode Fashion, AI UGC, Faceless POV, dan Cinematic B-Roll</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Komposisi otomatis menyisakan 25% ruang atas untuk teks raksasa</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 PRESET MOTION SHOWCASE -->
+    <section id="preset" class="band band-dark halftone-ink">
+      <div class="container">
+        <div class="section-head">
+          <h2>10 preset animasi lokal &amp; mode Unlimited Gambar ke Video</h2>
+          <p>Tidak perlu buka software editing berat. Pilih preset animasi, atur teks 3D / subtitle, lalu render MP4 H.264/AAC langsung di Chrome.</p>
+        </div>
+
+        <div class="preset-grid">
+          <div class="preset-pills" role="group" aria-label="Pilih 10 preset animasi CreatorFlow">
+            <button type="button" class="preset-btn" aria-pressed="true" data-preset="1">1. Velocity Beat-Cut</button>
+            <button type="button" class="preset-btn" aria-pressed="false" data-preset="2">2. Cinematic Mask &amp; Strip</button>
+            <button type="button" class="preset-btn" aria-pressed="false" data-preset="3">3. Soft Aesthetic Fade</button>
+            <button type="button" class="preset-btn" aria-pressed="false" data-preset="4">4. Hero Framed Showcase</button>
+            <button type="button" class="preset-btn" aria-pressed="false" data-preset="5">5. Film Letterbox 2.39:1</button>
+            <button type="button" class="preset-btn" aria-pressed="false" data-preset="6">6. Editorial Promo Showcase</button>
+            <button type="button" class="preset-btn" aria-pressed="false" data-preset="7">7. Product Carousel Whip</button>
+            <button type="button" class="preset-btn" aria-pressed="false" data-preset="8">8. Motion Studio Launch</button>
+            <button type="button" class="preset-btn" aria-pressed="false" data-preset="9">9. Talking-Head &amp; B-Roll</button>
+            <button type="button" class="preset-btn" aria-pressed="false" data-preset="10">10. Phone Mockup Viral</button>
+          </div>
+
+          <div class="preset-detail">
+            <span class="comic-stamp">Preset Aktif</span>
+            <h3 id="preset-title">1. Velocity Beat-Cut</h3>
+            <p id="preset-desc">Punch-zoom eksponensial di awal tiap klip dengan flash cut cepat dan micro camera shake yang cocok untuk hook produk fisik maupun fashion.</p>
+            <div class="preset-tags">
+              <span class="preset-tag">WebCodecs 1080p 30fps</span>
+              <span class="preset-tag">Auto-SFX &amp; Ducking BGM</span>
+              <span class="preset-tag">Teks 3D + Subtitle</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BONUS & GRUP SUPPORT WA -->
+    <section id="bonus" class="band">
+      <div class="container">
+        <div class="section-head">
+          <h2>2 aset kerja siap pakai + Grup Support WA Komunitas</h2>
+          <p>Setiap pembelian sudah termasuk PDF panduan instalasi, dua template siap pakai, dan akses grup WhatsApp bersama sesama kreator &amp; pebisnis online.</p>
+        </div>
+
+        <div class="bonus-grid">
+          <div class="comic-panel bonus-card sand">
+            <div>
+              <span class="comic-stamp">Bonus 01</span>
+              <h3>Content Factory OS (Google Sheets)</h3>
+              <p>Template manajemen produksi konten siap duplikat untuk merapikan jadwal posting, daftar SKU produk, status scene, dan evaluasi performa harian.</p>
+            </div>
+            <div class="mono" style="font-size:0.84rem; font-weight:700;">Format: Google Sheets Siap Duplikat</div>
+          </div>
+
+          <div class="comic-panel bonus-card">
+            <div>
+              <span class="comic-stamp paper">Bonus 02</span>
+              <h3>Prompt &amp; Hook Vault (100+ Template)</h3>
+              <p>Kumpulan 100+ template hook pembuka dan prompt produk siap copy-paste untuk berbagai niche UMKM, affiliate fashion, skincare, F&amp;B, hingga tech.</p>
+            </div>
+            <div class="mono" style="font-size:0.84rem; font-weight:700;">Format: Dokumen Vault + PDF Panduan Instalasi</div>
+          </div>
+        </div>
+
+        <div class="community-panel">
+          <div>
+            <span class="comic-stamp cobalt">Akses Komunitas</span>
+            <h3>Grup Support WhatsApp: Konten Kreator, Affiliate &amp; Bisnis Online</h3>
+            <p>Tempat diskusi langsung sesama pengguna CreatorFlow: tanya-jawab kendala teknis, berbagi hook &amp; pola konten yang sedang efektif, serta kabar pembaruan fitur terbaru.</p>
+          </div>
+          <div class="community-box">
+            <strong style="color:var(--yellow);">Cara Gabung Grup WA:</strong>
+            <span>Link undangan grup sudah disertakan langsung di dalam folder <strong>Google Drive</strong> bersama <strong>PDF Panduan Instalasi</strong> setelah checkout.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING 3 BATCH -->
+    <section id="harga" class="band band-dark halftone-ink">
+      <div class="container">
+        <div class="section-head">
+          <h2>Harga rilis bertahap dalam 3 batch</h2>
+          <p>Akses dibuka bertahap mulai dari harga launching Batch 1. Begitu kuota Batch 1 penuh, harga otomatis naik ke Batch 2 dan Batch 3.</p>
+        </div>
+
+        <div class="lifetime-banner">
+          <span>Tanpa Langganan Bulanan: Cukup 1&times; bayar untuk selamanya &mdash; seluruh update fitur baru otomatis masuk gratis lewat Chrome Web Store.</span>
+          <span class="comic-stamp paper">LIFETIME UPDATES</span>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- BATCH 1 (ACTIVE) -->
+          <div class="price-card featured">
+            <div>
+              <span class="comic-stamp crimson">Batch 1 &mdash; Dibuka</span>
+              <h3 style="margin-top:14px; font-size:1.45rem;">Akses Penuh CreatorFlow</h3>
+              <div class="price-amount mono">
+                <span class="price-strike">Rp 199K</span>Rp 99.000
+              </div>
+              <p class="price-desc">1&times; bayar tanpa biaya bulanan. Berlaku untuk 1 Kode Lisensi resmi (maks. 2 perangkat) + update selamanya.</p>
+              <ul class="price-list">
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Tanpa Langganan Bulanan &amp; Gratis Update Selamanya</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Ekstensi Resmi Chrome Web Store (Maks. 2 Perangkat)</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Workflow 4-Step + Mode Unlimited Gambar &rarr; Video</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Bonus Content Factory OS, 100+ Hook Vault &amp; Grup WA</span>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <a href="https://lynk.id/satset-ngonten/qdxjml2nk49w/checkout" target="_blank" rel="noopener" class="btn btn-yellow btn-lg" style="width:100%;">
+                Ambil Batch 1 &mdash; Rp 99.000
+              </a>
+              <div class="price-sub-link">
+                <a href="https://lynk.id/satset-ngonten/qdxjml2nk49w" target="_blank" rel="noopener">Lihat halaman produk di Lynk.id &rarr;</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- BATCH 2 -->
+          <div class="price-card locked">
+            <div>
+              <span class="comic-stamp paper">Batch 2 &mdash; Normal</span>
+              <h3 style="margin-top:14px; font-size:1.3rem;">Gelombang Kedua</h3>
+              <div class="price-amount mono">Rp 149.000</div>
+              <p class="price-desc">Dibuka otomatis setelah kuota Batch 1 terjual habis.</p>
+              <ul class="price-list" style="color:var(--ink-light-muted);">
+                <li><span>&bull;</span><span>Tanpa langganan &amp; update fitur selamanya</span></li>
+                <li><span>&bull;</span><span>Lisensi 2 perangkat + Grup Support WA</span></li>
+                <li><span>&bull;</span><span>Hemat Rp 50.000 jika ambil di Batch 1</span></li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-paper" disabled style="width:100%; opacity:0.55; cursor:not-allowed;">
+              Belum Dibuka
+            </button>
+          </div>
+
+          <!-- BATCH 3 -->
+          <div class="price-card locked">
+            <div>
+              <span class="comic-stamp paper">Batch 3 &mdash; Reguler</span>
+              <h3 style="margin-top:14px; font-size:1.3rem;">Gelombang Reguler</h3>
+              <div class="price-amount mono">Rp 199.000</div>
+              <p class="price-desc">Harga reguler setelah gelombang kedua selesai.</p>
+              <ul class="price-list" style="color:var(--ink-light-muted);">
+                <li><span>&bull;</span><span>Tanpa langganan &amp; update fitur selamanya</span></li>
+                <li><span>&bull;</span><span>Lisensi 2 perangkat + Grup Support WA</span></li>
+                <li><span>&bull;</span><span>Hemat Rp 100.000 jika ambil di Batch 1</span></li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-paper" disabled style="width:100%; opacity:0.55; cursor:not-allowed;">
+              Belum Dibuka
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="band halftone-paper">
+      <div class="container">
+        <div class="section-head">
+          <h2>Pertanyaan yang sering ditanyakan</h2>
+          <p>Ringkasan hal teknis sebelum Anda melakukan checkout.</p>
+        </div>
+
+        <div class="faq-grid">
+          <details class="faq-item" open>
+            <summary>Bagaimana cara aktivasi setelah pembayaran selesai?</summary>
+            <p>Setelah checkout di Lynk.id selesai, sistem otomatis mengirimkan Kode Lisensi resmi ke email Anda beserta link instalasi Chrome Web Store dan akses Google Drive (PDF panduan instalasi, 2 bonus template, dan link Grup Support WhatsApp).</p>
+          </details>
+          <details class="faq-item" open>
+            <summary>Apakah ada biaya langganan bulanan atau biaya update?</summary>
+            <p>Tidak ada biaya langganan bulanan. Anda cukup bayar sekali untuk pemakaian selamanya, dan seluruh pembaruan fitur ekstensi otomatis masuk gratis lewat Chrome Web Store.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bagaimana cara bergabung ke Grup Support WhatsApp?</summary>
+            <p>Link undangan Grup Support WhatsApp (sesama Konten Kreator, Affiliate, dan Bisnis Online) sudah tersedia langsung di dalam folder Google Drive bersama PDF panduan instalasi.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Apakah perlu skill editing video atau laptop spek tinggi?</summary>
+            <p>Tidak perlu. Anda cukup memilih salah satu dari 10 preset animasi atau Mode Unlimited Gambar ke Video, dan proses render MP4 berjalan langsung di Chrome via WebCodecs API.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bisa dipakai di berapa perangkat?</summary>
+            <p>Satu Kode Lisensi berlaku hingga 2 perangkat Chrome (misalnya laptop kerja dan komputer rumah).</p>
+          </details>
+          <details class="faq-item">
+            <summary>Apakah foto produk dan video saya diunggah ke server Anda?</summary>
+            <p>Tidak. Gambar referensi disimpan lokal di browser Anda, dan rendering video MP4 dijalankan 100% secara lokal di perangkat Anda.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div style="display:flex; align-items:center; gap:10px; font-weight:800;">
+        <img src="assets/logo.png" alt="Logo CreatorFlow" width="28" height="28" style="border-radius:6px; border:1.5px solid #FFFFFF;" />
+        <span>CreatorFlow AI Co-Pilot</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://lynk.id/satset-ngonten/qdxjml2nk49w" target="_blank" rel="noopener">Halaman Produk Lynk.id</a>
+        <a href="https://creatorflow.satset-ngonten.workers.dev/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STEP_DATA = {
+      1: {
+        img: "assets/step1-panel.png",
+        alt: "Preview Step 1 CreatorFlow di Google Flow",
+        title: "Step 1: Kunci Master Visual & Safe-Zone",
+        desc: "Upload foto karakter dan produk sekali saja. CreatorFlow mengirim prompt beserta referensi langsung ke tab Google Flow dan mengunci Master Visual untuk adegan berikutnya.",
+        points: [
+          "Mendukung mode Fashion, AI UGC, Faceless POV, dan Cinematic B-Roll",
+          "Komposisi otomatis menyisakan 25% ruang atas untuk teks raksasa"
+        ]
+      },
+      2: {
+        img: "assets/ss3.jpg",
+        alt: "Preview Step 2 Detail Produk dan Referensi Flow",
+        title: "Step 2: Kunci Detail & Keunggulan Produk",
+        desc: "Catat nama produk, kategori, dan keunggulan utama (USP) agar seluruh skrip adegan, badge callout, dan copywriting akhir tetap konsisten.",
+        points: [
+          "USP otomatis masuk ke naskah hook, thumbnail 3:4, dan caption",
+          "Mendukung niche F&B, Skincare, Fashion, Tech, hingga Parfum"
+        ]
+      },
+      3: {
+        img: "assets/ss3.jpg",
+        alt: "Preview Step 3 Auto-Queue Adegan ke Google Flow",
+        title: "Step 3: Susun Skrip & Auto-Queue Video",
+        desc: "Pilih Mode Susun Instan (<1 detik) atau Generate AI Gemini, lalu kirim antrean prompt tiap adegan ke Google Flow secara berurutan dengan pengunci suara VO konsisten.",
+        points: [
+          "Tidak perlu copy-paste prompt adegan satu per satu",
+          "Master Visual otomatis terkirim untuk menjaga konsistensi latar & gaya"
+        ]
+      },
+      4: {
+        img: "assets/ss2.jpg",
+        alt: "Preview Step 4 Render MP4 dan Cover 3:4 Safe-Zone",
+        title: "Step 4: Render MP4 Lokal, Cover & 3 Hook",
+        desc: "Gabungkan klip menjadi file MP4 H.264/AAC langsung di browser dengan 10 preset animasi, Auto-SFX, musik BGM, cover 3:4 dengan pilihan warna badge, dan 3 hook pendek 3–4 kata.",
+        points: [
+          "100% lokal via WebCodecs API tanpa upload video ke server",
+          "Dilengkapi Mode Unlimited Gambar ke Video (Hemat Token) 4–6 angle"
+        ]
+      }
+    };
+
+    const PRESET_DATA = {
+      1: { title: "1. Velocity Beat-Cut", desc: "Punch-zoom eksponensial di awal tiap klip dengan flash cut cepat dan micro camera shake yang cocok untuk hook produk fisik maupun fashion." },
+      2: { title: "2. Cinematic Mask & Strip", desc: "Transisi tirai geometris yang membuka halus dengan lower-third tipografi ala iklan TVC serta kartu B-Roll PiP di sudut layar." },
+      3: { title: "3. Soft Aesthetic Fade", desc: "Gerakan kamera Ken Burns lambat dengan cross-dissolve halus dan vignette hangat untuk konten skincare, parfum, dan gaya hidup." },
+      4: { title: "4. Hero Framed Showcase", desc: "Latar belakang blur beraksen gelap dengan bingkai video melayang dan badge callout keunggulan produk yang masuk dengan fisika pegas." },
+      5: { title: "5. Film Letterbox 2.39:1", desc: "Bar sinematik atas-bawah dengan panning halus konstan, color grade hangat anamorfik, dan subtitle emas klasik." },
+      6: { title: "6. Editorial Promo Showcase", desc: "Dibuka split-title kinetik, panel grid multi-frame untuk variasi produk, dan ditutup kartu CTA promo." },
+      7: { title: "7. Product Carousel Whip", desc: "Transisi whip-pan horizontal dengan efek motion blur dan tata letak carousel 3D untuk membandingkan detail produk." },
+      8: { title: "8. Motion Studio Launch", desc: "Tipografi kinetik multi-baris di atas grid modern dengan badge USP melayang dan kilau cahaya diagonal melintasi produk." },
+      9: { title: "9. Talking-Head & B-Roll", desc: "Komposisi 5 lapis: teks raksasa 3D di zona atas, klip kreator, kartu B-Roll melayang, dan subtitle editorial karaoke." },
+      10: { title: "10. Phone Mockup Viral", desc: "Bingkai smartphone 3D yang masuk dari bawah dilengkapi gelembung komentar/chat notifikasi viral secara berurutan." }
+    };
+
+    // Lite YouTube Shorts Embed (click poster -> load YouTube embed immediately)
+    document.querySelectorAll(".short-stage[data-yt-id]").forEach((stage) => {
+      const btn = stage.querySelector(".short-poster-btn");
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const ytId = stage.getAttribute("data-yt-id");
+        const title = stage.getAttribute("data-yt-title") || "CreatorFlow Video Demo";
+        if (!ytId) return;
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+        iframe.title = title;
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        stage.innerHTML = "";
+        stage.appendChild(iframe);
+      });
+    });
+
+    // Interactive 4-Step Tabs
+    document.querySelectorAll(".step-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const key = tab.getAttribute("data-step");
+        const data = STEP_DATA[key];
+        if (!data) return;
+
+        document.querySelectorAll(".step-tab").forEach((t) => {
+          t.setAttribute("aria-selected", t === tab ? "true" : "false");
+        });
+
+        const img = document.getElementById("stage-img");
+        const title = document.getElementById("stage-title");
+        const desc = document.getElementById("stage-desc");
+        const points = document.getElementById("stage-points");
+
+        if (img) {
+          img.src = data.img;
+          img.alt = data.alt;
+        }
+        if (title) title.textContent = data.title;
+        if (desc) desc.textContent = data.desc;
+        if (points) {
+          points.innerHTML = data.points
+            .map((p) => `<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>${p}</span></li>`)
+            .join("");
+        }
+      });
+    });
+
+    // Interactive 10 Presets
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-preset");
+        const data = PRESET_DATA[key];
+        if (!data) return;
+
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+
+        const title = document.getElementById("preset-title");
+        const desc = document.getElementById("preset-desc");
+        if (title) title.textContent = data.title;
+        if (desc) desc.textContent = data.desc;
+      });
+    });
+  </script>
+</body>
+</html>
